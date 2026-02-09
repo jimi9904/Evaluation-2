@@ -1,72 +1,65 @@
 import { useState } from "react";
 
-function App() {
+export default function App() {
   const [tasks, setTasks] = useState([]);
-  const [input, setInput] = useState("");
-  const [filter, setFilter] = useState("all"); 
+  const [text, setText] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const completedCount = tasks.filter(t => t.completed).length;
+  const pendingCount = tasks.length - completedCount;
 
   function addTask() {
-    if (input.trim() === "") return;
+    if (!text.trim()) return;
 
-    setTasks([
-      ...tasks,
-      {
-        id: Date.now(),
-        text: input,
-        completed: false,
-      },
-    ]);
-
-    setInput("");
+    setTasks([...tasks, { id: Date.now(), text, completed: false }]);
+    setText("");
   }
 
   function toggleTask(id) {
     setTasks(
-      tasks.map(task =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
+      tasks.map(t =>
+        t.id === id ? { ...t, completed: !t.completed } : t
       )
     );
   }
 
-  const filteredTasks = tasks.filter(task => {
-    if (filter === "completed") return task.completed;
-    if (filter === "pending") return !task.completed;
+  const visibleTasks = tasks.filter(t => {
+    if (filter === "completed") return t.completed;
+    if (filter === "pending") return !t.completed;
     return true;
   });
 
   return (
     <div style={{ padding: 20, maxWidth: 400 }}>
-      <h2>To-Do List</h2>
+      <h2>Todo List</h2>
 
       <input
-        value={input}
-        onChange={e => setInput(e.target.value)}
-        placeholder="Enter task"
+        value={text}
+        onChange={e => setText(e.target.value)}
+        placeholder="Add task"
       />
-      <button onClick={addTask}>Add Task</button>
+      <button onClick={addTask}>Add</button>
 
-      <div style={{ marginTop: 10 }}>
+      <p>
+        Pending: {pendingCount} | Completed: {completedCount}
+      </p>
+
+      <div>
         <button onClick={() => setFilter("all")}>All</button>
         <button onClick={() => setFilter("pending")}>Pending</button>
         <button onClick={() => setFilter("completed")}>Completed</button>
       </div>
 
       <ul>
-        {filteredTasks.map(task => (
-          <li key={task.id}>
+        {visibleTasks.map(t => (
+          <li key={t.id}>
             <input
               type="checkbox"
-              checked={task.completed}
-              onChange={() => toggleTask(task.id)}
+              checked={t.completed}
+              onChange={() => toggleTask(t.id)}
             />
-            <span
-              style={{
-                textDecoration: task.completed ? "line-through" : "none",
-              }}
-            >
-              {task.text}
+            <span style={{ textDecoration: t.completed ? "line-through" : "" }}>
+              {t.text}
             </span>
           </li>
         ))}
@@ -74,5 +67,3 @@ function App() {
     </div>
   );
 }
-
-export default App;
